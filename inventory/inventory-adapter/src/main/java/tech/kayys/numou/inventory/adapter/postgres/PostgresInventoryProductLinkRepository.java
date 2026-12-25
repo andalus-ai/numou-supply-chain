@@ -38,6 +38,9 @@ public final class PostgresInventoryProductLinkRepository implements InventoryPr
     public InventoryProductLink save(InventoryProductLink link) {
         Objects.requireNonNull(link, "link");
         requireTenant(link.tenantId());
+        if (link.version() != 1) {
+            throw new IllegalArgumentException("New inventory product links must start at version 1");
+        }
         return transaction(connection -> {
             try (PreparedStatement insert = connection.prepareStatement("""
                     INSERT INTO inventory_product_links
