@@ -38,9 +38,6 @@ public final class PostgresInventoryProductLinkRepository implements InventoryPr
     public InventoryProductLink save(InventoryProductLink link) {
         Objects.requireNonNull(link, "link");
         requireTenant(link.tenantId());
-        if (link.version() != 1) {
-            throw new IllegalArgumentException("New inventory product links must start at version 1");
-        }
         return transaction(connection -> {
             try (PreparedStatement insert = connection.prepareStatement("""
                     INSERT INTO inventory_product_links
@@ -53,7 +50,10 @@ public final class PostgresInventoryProductLinkRepository implements InventoryPr
                 insert.setString(3, link.productReference().value());
                 insert.setTimestamp(4, Timestamp.from(link.linkedAt()));
                 insert.setInt(5, link.version());
-                insert.executeUpdate();
+                int inserted = insert.executeUpdate();
+                if (inserted == 1 && link.version() != 1) {
+                    throw new IllegalArgumentException("New inventory product links must start at version 1");
+                }
             }
 
             InventoryProductLink persisted = selectByItem(connection, link.inventoryItemId(), true)
