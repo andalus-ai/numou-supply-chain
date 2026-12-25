@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class InventoryFoundationValueObjectCompatibilityTest {
 
@@ -21,6 +22,13 @@ class InventoryFoundationValueObjectCompatibilityTest {
                 ValuationMethod.FIFO, TrackingMethod.NONE, "pcs");
 
         assertEquals(Unit.of("pcs"), item.measurementUnit());
+    }
+
+    @Test
+    void itemRejectsBlankBaseUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new InventoryItem(
+                ItemId.of("item-1"), "SKU-1", "Widget",
+                ValuationMethod.FIFO, TrackingMethod.NONE, "  "));
     }
 
     @Test
