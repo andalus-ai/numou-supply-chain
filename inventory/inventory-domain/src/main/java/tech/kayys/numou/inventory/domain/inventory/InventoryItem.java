@@ -1,5 +1,7 @@
 package tech.kayys.numou.inventory.domain.inventory;
 
+import tech.kayys.numou.foundation.domain.valueobject.Unit;
+
 import java.util.Objects;
 
 /**
@@ -20,5 +22,13 @@ public record InventoryItem(
         Objects.requireNonNull(valuationMethod);
         Objects.requireNonNull(trackingMethod);
         Objects.requireNonNull(uom);
+    }
+
+    /**
+     * Shared foundation representation of this item's base stock unit.
+     * Unit conversion and the governed UOM catalog remain inventory capabilities.
+     */
+    public Unit measurementUnit() {
+        return Unit.of(uom);
     }
 }
