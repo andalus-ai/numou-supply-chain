@@ -3,6 +3,8 @@ package tech.kayys.numou.inventory.domain.reservation;
 import tech.kayys.numou.inventory.domain.inventory.ItemId;
 import tech.kayys.numou.inventory.domain.inventory.WarehouseId;
 import tech.kayys.numou.inventory.domain.location.StorageLocationId;
+import tech.kayys.numou.foundation.domain.valueobject.Quantity;
+import tech.kayys.numou.foundation.domain.valueobject.Unit;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -72,6 +74,11 @@ public record InventoryReservation(
                 expiresAt,
                 1
         );
+    }
+
+    /** Shared foundation quantity view; the stored BigDecimal/UOM fields remain serialization-compatible. */
+    public Quantity reservedQuantity() {
+        return Quantity.of(quantity, Unit.of(uom));
     }
 
     public InventoryReservation commit() {

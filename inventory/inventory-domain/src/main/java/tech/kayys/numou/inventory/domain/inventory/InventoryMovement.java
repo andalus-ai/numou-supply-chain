@@ -1,5 +1,7 @@
 package tech.kayys.numou.inventory.domain.inventory;
 
+import tech.kayys.numou.foundation.domain.valueobject.Money;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Locale;
@@ -44,6 +46,11 @@ public record InventoryMovement(
         if (!currency.matches("[A-Z]{3}")) {
             throw new IllegalArgumentException("Currency must be a three-letter code");
         }
+    }
+
+    /** Shared foundation representation of the unit cost, preserving the legacy fields and accessors. */
+    public Money unitCostMoney() {
+        return Money.of(unitCost, currency);
     }
 
     public BigDecimal totalCost() {
