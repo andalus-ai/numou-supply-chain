@@ -10,9 +10,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import tech.kayys.numou.inventory.domain.catalog.InventoryProductLink;
 import tech.kayys.numou.inventory.domain.catalog.ProductReference;
 import tech.kayys.numou.inventory.domain.inventory.ItemId;
-import tech.kayys.numou.inventory.domain.inventory.InventoryItem;
-import tech.kayys.numou.inventory.domain.inventory.ValuationMethod;
-import tech.kayys.numou.inventory.domain.inventory.TrackingMethod;
 
 import javax.sql.DataSource;
 import java.time.Instant;
