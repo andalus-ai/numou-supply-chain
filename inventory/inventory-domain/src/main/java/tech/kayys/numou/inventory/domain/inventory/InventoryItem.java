@@ -22,6 +22,7 @@ public record InventoryItem(
         Objects.requireNonNull(valuationMethod);
         Objects.requireNonNull(trackingMethod);
         Objects.requireNonNull(uom);
+        if (uom.isBlank()) throw new IllegalArgumentException("uom must not be blank");
     }
 
     /**
