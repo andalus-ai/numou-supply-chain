@@ -332,7 +332,8 @@ public final class PostgresInventoryRepository implements InventoryRepository {
     private void lockCommand(Connection c,InventoryCommandKey key)throws SQLException {
         Objects.requireNonNull(key,"Command key is required");
         try(PreparedStatement ps=c.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?,0))")) {
-            ps.setString(1,tenantId+"|"+key.scope()+"|"+key.key());ps.execute();
+            String identity = tenantId.length()+":"+tenantId+key.scope().length()+":"+key.scope()+key.key().length()+":"+key.key();
+            ps.setString(1,identity);ps.execute();
         }
     }
     private void lockStock(Connection c,ItemId item,WarehouseId warehouse)throws SQLException {
