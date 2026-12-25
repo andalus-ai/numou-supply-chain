@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS inventory_product_links (
     tenant_id VARCHAR(80) NOT NULL,
     inventory_item_id VARCHAR(200) NOT NULL,
-    product_reference VARCHAR(300) NOT NULL,
+    product_reference TEXT NOT NULL,
     linked_at TIMESTAMPTZ NOT NULL,
     version INTEGER NOT NULL CHECK (version >= 1),
     PRIMARY KEY (tenant_id, inventory_item_id),
