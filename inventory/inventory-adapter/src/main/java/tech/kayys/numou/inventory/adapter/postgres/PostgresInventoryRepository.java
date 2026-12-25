@@ -123,7 +123,13 @@ public final class PostgresInventoryRepository implements InventoryRepository {
 
     @Override public InventoryReservation reserveIfAvailable(InventoryCommandKey key, InventoryReservation r) {
         return tx(c -> {
-            requireTenant(r); lockStock(c,r.itemId(),r.warehouseId());
+            requireTenant(r);
+            // The stock lock alone is insufficient: the same idempotency key can
+            // be replayed with a different item/warehouse and therefore acquire a
+            // different stock lock. Serialize by the tenant-scoped command identity
+            // before checking or inserting its durable receipt.
+            lockCommand(c, key);
+            lockStock(c,r.itemId(),r.warehouseId());
             String fp=fingerprint(reservationPayload(r));
             InventoryReservation prior=findReservationCommand(c,key,fp);
             if(prior!=null)return prior;
@@ -326,7 +332,8 @@ public final class PostgresInventoryRepository implements InventoryRepository {
     private void lockCommand(Connection c,InventoryCommandKey key)throws SQLException {
         Objects.requireNonNull(key,"Command key is required");
         try(PreparedStatement ps=c.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?,0))")) {
-            ps.setString(1,tenantId+"|"+key.scope()+"|"+key.key());ps.execute();
+            String identity = tenantId.length()+":"+tenantId+key.scope().length()+":"+key.scope()+key.key().length()+":"+key.key();
+            ps.setString(1,identity);ps.execute();
         }
     }
     private void lockStock(Connection c,ItemId item,WarehouseId warehouse)throws SQLException {
