@@ -25,6 +25,18 @@ public interface InventoryProductLinkRepository {
      */
     InventoryProductLink save(InventoryProductLink link);
 
+    /**
+     * Explicitly changes the canonical product association using optimistic
+     * concurrency. Implementations must compare expectedVersion atomically
+     * and increment the persisted link version.
+     */
+    InventoryProductLink replace(
+            String tenantId,
+            ItemId inventoryItemId,
+            int expectedVersion,
+            ProductReference replacement
+    );
+
     Optional<InventoryProductLink> findByInventoryItem(String tenantId, ItemId inventoryItemId);
 
     List<InventoryProductLink> findByProductReference(String tenantId, ProductReference productReference);
