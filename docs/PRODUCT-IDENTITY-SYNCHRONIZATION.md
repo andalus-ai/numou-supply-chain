@@ -34,12 +34,14 @@ The event type is product.identity.merged. It is not a product-created/updated e
 
 ## Transaction boundary and rollout
 
-The event contract is additive, but a production consumer is intentionally not wired yet. The current repository port exposes individual link operations and does not provide a transaction that atomically commits all affected link changes with Reliability inbox completion and the source-version checkpoint. A naive listener would create a dual-write or out-of-order processing window.
+The SPI now defines `ProductIdentityMergeApplicationPort.applyAtomically` as the required application boundary. Its adapter must commit these effects in one local transaction:
 
-Before enabling a production listener, provide a PostgreSQL application adapter that coordinates:
-- inbox claim/completion using the shared Reliability capability,
-- per-tenant/source identity version checkpoint,
-- all affected inventory link replacements,
-- retry-safe transaction/replay behavior.
+- an application-level event-ID replay record (not a second inbox implementation),
+- the latest source version checkpoint keyed by tenant and source product reference,
+- every inventory product-link update still pointing at the source reference.
 
-The adapter should use the existing Numou Core Reliability implementation rather than introducing local messaging infrastructure. Until that transaction boundary exists, producers may publish the contract in an integration test or non-mutating observer, but Inventory must not claim that automatic product merge synchronization is active.
+A replay of the same event ID returns `DUPLICATE_EVENT`. An event whose source version is equal to or below the committed checkpoint returns `STALE_SOURCE_VERSION`. A newer event returns `APPLIED`, including when no inventory links match. Only links still pointing at the source reference are eligible for replacement. The adapter must not partially commit link updates or advance the checkpoint separately.
+
+The shared Numou Core Reliability `InboxProcessor` / `InboxStorePort` remains responsible for delivery claims, retry policy, and inbox completion. The application transaction intentionally does not duplicate those capabilities. If the process crashes after the application transaction commits but before Reliability marks the inbox entry handled, redelivery is safe: the application event-ID record returns `DUPLICATE_EVENT`, after which the inbox handler can complete.
+
+This SPI contract does not itself provide a PostgreSQL implementation or make automatic synchronization active. The next implementation step is an adapter that uses one database transaction for the application ledger, source-version checkpoint, and link updates, then an integration test proving replay, stale-event rejection, and rollback behavior. Do not claim production synchronization until that adapter is deployed and tested.
