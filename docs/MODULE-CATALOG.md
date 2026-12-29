@@ -18,7 +18,7 @@ Numou Supply Chain owns reusable operational capabilities for moving and control
 | `purchasing/numou-purchasing-spi` | Purchasing repository and unit-of-work ports | Persistence implementation |
 | `purchasing/numou-purchasing-application` | Requisition and purchase-order orchestration | Workflow engine internals, HTTP, database access |
 | `fulfillment/fulfillment-domain` | Fulfillment order/line semantics and lifecycle state | Commercial order ownership, inventory balances, shipment tracking |
-| `fulfillment/fulfillment-application` | Allocation coordination, reservation handoff, idempotent command handling, and saga/recovery orchestration | Stock ledger, carrier routing, financial settlement |
+| `fulfillment/fulfillment-spi` | Fulfillment persistence and integration ports, command receipts, idempotency contracts, outbox event contracts, and durable allocation-saga storage contracts | Concrete database, messaging, HTTP, or provider implementations |\n| `fulfillment/fulfillment-application` | Fulfillment use cases, allocation coordination, reservation handoff, idempotent command handling, and saga/recovery orchestration | Stock ledger, warehouse task execution, carrier routing, financial settlement |
 | `warehouse/warehouse-domain` | Warehouse work orders, work lines, and execution state | Inventory quantity ledger or transport shipment lifecycle |
 | `warehouse/warehouse-application` | Warehouse execution, durable attempts, retry/recovery coordination, and operational audit workflows | Inventory movement persistence, carrier/fleet management, general-purpose job platform |
 | `warehouse/warehouse-persistence-jdbc` | JDBC persistence, outbox, migrations, and recovery records | Domain decisions |
