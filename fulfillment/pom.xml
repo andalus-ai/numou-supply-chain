@@ -12,9 +12,10 @@
     <artifactId>numou-fulfillment</artifactId>
     <packaging>pom</packaging>
     <name>Numou Fulfillment</name>
-    <description>Industry-neutral fulfillment demand, allocation, warehouse execution, and shipment handoff.</description>
+    <description>Industry-neutral demand fulfillment, allocation orchestration, and execution coordination.</description>
     <modules>
         <module>fulfillment-domain</module>
+        <module>fulfillment-spi</module>
         <module>fulfillment-application</module>
     </modules>
 </project>

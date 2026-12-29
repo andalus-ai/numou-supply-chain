@@ -2,23 +2,15 @@ package tech.kayys.numou.fulfillment.application;
 
 import tech.kayys.numou.fulfillment.domain.FulfillmentLine;
 import tech.kayys.numou.fulfillment.domain.FulfillmentOrder;
-
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 /** Durable integration event contract; persist it in the aggregate transaction (outbox). */
 public record FulfillmentOutboxEvent(
-        String eventId,
-        String tenantId,
-        String aggregateId,
-        long aggregateVersion,
-        String eventType,
-        String payload,
-        Instant occurredAt
-) {
+        String eventId, String tenantId, String aggregateId, long aggregateVersion,
+        String eventType, String payload, Instant occurredAt) {
     public FulfillmentOutboxEvent {
         eventId = requireText(eventId, "eventId");
         tenantId = requireText(tenantId, "tenantId");
@@ -37,7 +29,6 @@ public record FulfillmentOutboxEvent(
                 "fulfillment.state-changed.v1", payload, Instant.now());
     }
 
-    /** Carries requested lines so a downstream allocation workflow can reserve stock. */
     public static FulfillmentOutboxEvent requested(FulfillmentOrder order) {
         StringBuilder payload = new StringBuilder("{\"externalReference\":\"")
                 .append(json(order.externalReference())).append("\",\"lines\":[");
@@ -66,9 +57,7 @@ public record FulfillmentOutboxEvent(
                 "fulfillment.cancelled.v1", "{}", Instant.now());
     }
 
-    private static String decimal(BigDecimal value) {
-        return value.stripTrailingZeros().toPlainString();
-    }
+    private static String decimal(BigDecimal value) { return value.stripTrailingZeros().toPlainString(); }
 
     private static String json(String value) {
         StringBuilder escaped = new StringBuilder();

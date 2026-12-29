@@ -1,18 +1,13 @@
 package tech.kayys.numou.fulfillment.application;
 
 import tech.kayys.numou.fulfillment.domain.FulfillmentOrder;
-
 import java.time.Instant;
 import java.util.Objects;
 
 /** Durable idempotency receipt. The result snapshot lets a retry return its original outcome. */
 public record FulfillmentCommandReceipt(
-        String tenantId,
-        FulfillmentCommandKey commandKey,
-        String requestFingerprint,
-        FulfillmentOrder result,
-        Instant recordedAt
-) {
+        String tenantId, FulfillmentCommandKey commandKey, String requestFingerprint,
+        FulfillmentOrder result, Instant recordedAt) {
     public FulfillmentCommandReceipt {
         Objects.requireNonNull(tenantId, "tenantId is required");
         Objects.requireNonNull(commandKey, "commandKey is required");

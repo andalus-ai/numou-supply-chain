@@ -7,16 +7,9 @@ import java.util.Objects;
 
 /** Durable progress record for inventory allocation and compensation. */
 public record FulfillmentAllocationSaga(
-        String tenantId,
-        String workflowKey,
-        String orderId,
-        Instant reservationExpiresAt,
-        AllocationSagaStatus status,
-        Map<String, String> reservationIdsByLine,
-        Instant createdAt,
-        Instant updatedAt,
-        long version
-) {
+        String tenantId, String workflowKey, String orderId, Instant reservationExpiresAt,
+        AllocationSagaStatus status, Map<String, String> reservationIdsByLine,
+        Instant createdAt, Instant updatedAt, long version) {
     public FulfillmentAllocationSaga {
         tenantId = requireText(tenantId, "tenantId");
         workflowKey = requireText(workflowKey, "workflowKey");
@@ -41,9 +34,7 @@ public record FulfillmentAllocationSaga(
     }
 
     public FulfillmentAllocationSaga withReservation(String lineId, String reservationId) {
-        if (status != AllocationSagaStatus.RESERVING) {
-            throw new IllegalStateException("Cannot add reservations while saga is " + status);
-        }
+        if (status != AllocationSagaStatus.RESERVING) throw new IllegalStateException("Cannot add reservations while saga is " + status);
         String line = requireText(lineId, "lineId");
         String reservation = requireText(reservationId, "reservationId");
         String existing = reservationIdsByLine.get(line);
@@ -59,10 +50,8 @@ public record FulfillmentAllocationSaga(
     public FulfillmentAllocationSaga transition(AllocationSagaStatus nextStatus) {
         Objects.requireNonNull(nextStatus, "nextStatus is required");
         boolean allowed = switch (status) {
-            case RESERVING -> nextStatus == AllocationSagaStatus.RESERVATIONS_READY
-                    || nextStatus == AllocationSagaStatus.COMPENSATION_REQUIRED;
-            case RESERVATIONS_READY -> nextStatus == AllocationSagaStatus.CONFIRMING
-                    || nextStatus == AllocationSagaStatus.COMPENSATION_REQUIRED;
+            case RESERVING -> nextStatus == AllocationSagaStatus.RESERVATIONS_READY || nextStatus == AllocationSagaStatus.COMPENSATION_REQUIRED;
+            case RESERVATIONS_READY -> nextStatus == AllocationSagaStatus.CONFIRMING || nextStatus == AllocationSagaStatus.COMPENSATION_REQUIRED;
             case CONFIRMING -> nextStatus == AllocationSagaStatus.COMPLETED;
             case COMPENSATION_REQUIRED -> nextStatus == AllocationSagaStatus.COMPENSATED;
             case COMPLETED, COMPENSATED -> false;
