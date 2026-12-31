@@ -6,14 +6,14 @@ This repository is a domain capability, not a complete ERP and not a mandatory r
 
 ## Current capabilities
 
-| Capability | Module | Owns |
+| Capability | Canonical repository | Ownership |
 |---|---|---|
-| Inventory | `inventory` | Stock movements, balances, reservations, availability, and inventory locations |
-| Purchasing | `purchasing` | Requisitions, purchase orders, supplier commitments, and goods-receipt contracts |
-| Warehouse execution | `warehouse` | Warehouse work orders, execution attempts, recovery, and operational audit |
-| Fulfillment | `fulfillment` | Allocation and fulfillment coordination, including inventory reservation handoff |
+| Inventory | [`numou-inventory`](https://github.com/andalus-ai/numou-inventory) | Stock identities, immutable movements, balances, reservations, availability and inventory policy |
+| Procurement | [`numou-procurement`](https://github.com/andalus-ai/numou-procurement) | Requisitions, purchase orders, supplier commitments and procurement lifecycle |
+| Warehouse | [`numou-warehouse`](https://github.com/andalus-ai/numou-warehouse) | Facilities, physical storage topology, warehouse work orders, execution, recovery and operational audit |
+| Fulfillment | [`numou-fulfillment`](https://github.com/andalus-ai/numou-fulfillment) | Demand allocation, reservation coordination, fulfillment lifecycle and logistics handoff |
 
-The authoritative module map and dependency rules live in [docs/MODULE-CATALOG.md](docs/MODULE-CATALOG.md). The staged roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md).
+The authoritative module map and dependency rules live in [docs/MODULE-CATALOG.md](docs/MODULE-CATALOG.md). The staged extraction and compatibility policy is in [docs/EXTRACTION-STATUS.md](docs/EXTRACTION-STATUS.md). The staged roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Architectural rules
 
@@ -29,10 +29,13 @@ The authoritative module map and dependency rules live in [docs/MODULE-CATALOG.m
 
 ## Build
 
-This is a Maven reactor that inherits the Numou framework parent from the sibling core checkout. From a workspace where the expected sibling repository is available:
+This repository retains compatibility copies while capability ownership moves to the independent repositories above. Build metadata comes from the canonical `andalus-ai/numu` repository:
 
 ```bash
-mvn -pl numou-supply -am verify
+git clone https://github.com/andalus-ai/numu.git ../numu
+mvn -N -f ../numu/core/parent/pom.xml install
+mvn -N -f ../numu/core/pom.xml install
+mvn verify
 ```
 
 Run focused module tests while iterating, then run the full reactor before proposing a release. PostgreSQL/Testcontainers tests require the corresponding test runtime.
