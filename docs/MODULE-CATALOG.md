@@ -8,21 +8,12 @@ Numou Supply Chain is the transitional integration and compatibility repository 
 
 ## Current modules
 
-| Module | Responsibility and source of truth | Must not own |
+| Local module tree | Canonical ownership and status | Must not own |
 |---|---|---|
-| `inventory/**` (compatibility mirror) | Transitional copy of the Inventory implementation; canonical ownership is [numou-inventory](https://github.com/andalus-ai/numou-inventory) | New Inventory features, stock-ledger policy divergence, Warehouse master data or physical topology |
-| `inventory/inventory-spi` | Persistence/provider ports for inventory use cases | Database implementation or framework bootstrapping |
-| `inventory/inventory-application` | Inventory use cases and tenant-scoped orchestration | HTTP controllers, SQL, tenant authentication |
-| `inventory/inventory-adapter` | In-memory and PostgreSQL inventory persistence and migrations | Business policy or alternate stock truth |
-| `purchasing/numou-purchasing-domain` | Requisitions, purchase orders, procurement lifecycle events, contract references, and purchasing value objects | Supplier/party master, general contract lifecycle, accounts payable, budget ownership |
-| `purchasing/numou-purchasing-spi` | Purchasing repository and unit-of-work ports | Persistence implementation |
-| `purchasing/numou-purchasing-application` | Requisition and purchase-order orchestration | Workflow engine internals, HTTP, database access |
-| `fulfillment/**` (compatibility mirror) | Transitional copy of Fulfillment; canonical ownership is [numou-fulfillment](https://github.com/andalus-ai/numou-fulfillment) | New Fulfillment features, commercial order ownership, inventory balances, shipment tracking |
-| `fulfillment/fulfillment-spi` | Legacy Fulfillment SPI copy pending consumer migration | Concrete database, messaging, HTTP, or provider implementations |\n| `fulfillment/fulfillment-application` | Legacy Fulfillment application copy pending consumer migration | Stock ledger, warehouse task execution, carrier routing, financial settlement |
-| `warehouse/**` (compatibility mirror) | Transitional copy of Warehouse; canonical ownership is [numou-warehouse](https://github.com/andalus-ai/numou-warehouse) | New Warehouse features, Inventory quantity ledger or transport shipment lifecycle |
-| `warehouse/warehouse-application` | Legacy Warehouse application copy pending consumer migration | Inventory movement persistence, carrier/fleet management, general-purpose job platform |
-| `warehouse/warehouse-persistence-jdbc` | JDBC persistence, outbox, migrations, and recovery records | Domain decisions |
-| `warehouse/warehouse-artifact-filesystem` | Filesystem adapter for recovery audit artifacts | Audit authorization or business policy |
+| `inventory/**` | Compatibility mirror of [numou-inventory](https://github.com/andalus-ai/numou-inventory); frozen pending consumer migration | New Inventory features, stock-ledger policy divergence, Warehouse master data or physical topology |
+| `purchasing/**` | Compatibility mirror of [numou-procurement](https://github.com/andalus-ai/numou-procurement); frozen pending consumer migration | New Procurement features, supplier/party master, Finance payables, budget ownership |
+| `warehouse/**` | Compatibility mirror of [numou-warehouse](https://github.com/andalus-ai/numou-warehouse); frozen pending consumer migration | New Warehouse features, Inventory quantity ledger, carrier/fleet or shipment lifecycle |
+| `fulfillment/**` | Compatibility mirror of [numou-fulfillment](https://github.com/andalus-ai/numou-fulfillment); frozen pending consumer migration | New Fulfillment features, commercial order ownership, inventory balances, shipment tracking |
 
 The Maven aggregator and BOM coordinate modules; they must not become business-logic packages.
 
