@@ -1,0 +1,46 @@
+name: Supply Chain Compatibility Maven Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supply-chain-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Maven verify (JDK 21)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Supply Chain
+        uses: actions/checkout@v4
+
+      - name: Checkout Numou Core build metadata
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numu
+          ref: main
+          path: numou-core
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Install shared Maven parent
+        run: mvn -B -ntp -N -f numou-core/core/parent/pom.xml install
+
+      - name: Install Core framework aggregator POM
+        run: mvn -B -ntp -N -f numou-core/core/pom.xml install
+
+      - name: Verify compatibility reactor
+        run: mvn -B -ntp -DskipTests=false verify
