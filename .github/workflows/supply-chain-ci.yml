@@ -42,5 +42,8 @@ jobs:
       - name: Install Core framework aggregator POM
         run: mvn -B -ntp -N -f numou-core/core/pom.xml install
 
+      - name: Install Foundation domain artifact
+        run: mvn -B -ntp -f numou-core/core/pom.xml -pl foundation/numou-foundation-domain -am install -DskipTests
+
       - name: Verify compatibility reactor
         run: mvn -B -ntp -DskipTests=false verify
