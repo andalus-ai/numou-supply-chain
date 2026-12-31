@@ -1,8 +1,8 @@
 # Numou Supply Chain
 
-Reusable supply-chain capabilities for applications that need to manage stock, procurement, warehouse work, and fulfillment.
+Compatibility reactor and cross-domain integration workspace for applications that compose Inventory, Procurement, Warehouse, and Fulfillment. Each capability now has its own canonical repository and lifecycle; the local module trees remain temporarily for migration compatibility.
 
-This repository is a domain capability, not a complete ERP and not a mandatory runtime. Applications may compose only the modules they need in a modular monolith or deploy them behind service adapters when operational boundaries justify it.
+This repository is not the long-term source of truth for those bounded contexts, not a complete ERP, and not a mandatory runtime. Applications should depend on the canonical capability artifacts and compose only the modules they need in a modular monolith or deploy them behind service adapters when operational boundaries justify it.
 
 ## Current capabilities
 
